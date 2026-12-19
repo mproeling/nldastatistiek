@@ -1,0 +1,14 @@
+api
+books
+n8n
+literatuur
+docs
+notes
+dist
+node_modules
+.git
+.env
+*.sqlite
+*.pdf
+*.txt
+__MACOSX

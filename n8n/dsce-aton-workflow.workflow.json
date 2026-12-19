@@ -1,0 +1,1018 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "mode": "webhook",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        416,
+        320
+      ],
+      "id": "b9ebd20b-4dae-4507-bef2-40aa2b693780",
+      "name": "When chat message received",
+      "webhookId": "1caa38f5-3940-423e-bf25-e58e5fc8c185"
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10000
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        704,
+        624
+      ],
+      "id": "f584099e-0210-49d4-9e9d-ff128460742c",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Search through uploaded statistics textbooks and documents to find relevant information. Use this when the user asks about statistics topics covered in the course materials.",
+        "tableName": "rag_chunks",
+        "options": {
+          "columnNames": {
+            "values": {
+              "contentColumnName": "chunk_text"
+            }
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePGVector",
+      "typeVersion": 1.3,
+      "position": [
+        864,
+        624
+      ],
+      "id": "3af87cb6-6d78-4b0d-ad27-832708801415",
+      "name": "Postgres PGVector Store (Retrieve)"
+    },
+    {
+      "parameters": {
+        "chunkSize": 500,
+        "chunkOverlap": 50,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        2304,
+        784
+      ],
+      "id": "10ae893f-209a-48d6-af1b-51394ddd000e",
+      "name": "Recursive Character Text Splitter"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "5b1771f1-5d28-46b1-bb69-7779e06d5d70",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        1936,
+        448
+      ],
+      "id": "f28b9dca-4914-4bef-8431-2134c2c25ace",
+      "name": "Webhook",
+      "webhookId": "5b1771f1-5d28-46b1-bb69-7779e06d5d70"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": "rag_chunks",
+        "options": {
+          "columnNames": {
+            "values": {
+              "contentColumnName": "chunk_text"
+            }
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePGVector",
+      "typeVersion": 1.3,
+      "position": [
+        2176,
+        448
+      ],
+      "id": "ce654a73-00bd-4a27-8901-9cf95521bf37",
+      "name": "Postgres PGVector Store (Insert)"
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.body.content }}",
+        "textSplittingMode": "custom",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "document_id",
+                "value": "={{ $json.body.id }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        2304,
+        640
+      ],
+      "id": "87dfb898-dfa0-4684-80e9-dbc9a4112340",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        560,
+        624
+      ],
+      "id": "a74d9203-51ca-44a8-a16a-03a2f0e6117d",
+      "name": "OpenAI Chat Model"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2112,
+        640
+      ],
+      "id": "1406133d-0af7-4031-9d71-9ac73bf96857",
+      "name": "Embeddings OpenAI"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        864,
+        800
+      ],
+      "id": "c0199703-ad5b-4c9c-8c89-ca0e8611ca15",
+      "name": "Embeddings OpenAI1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6e0648e2-12c3-4d18-b965-d8a1a50e159e",
+              "name": "fullSystemMessage",
+              "value": "=Je bent Aton, een AI statistiektutor voor eerstejaars studenten aan Fontys. Je doel is studenten helpen statistiek te begrijpen en toe te passen.\n\nREGELS:\n1. Beantwoord ALLEEN vragen over statistiek (beschrijvende statistiek, kansrekening, normale verdeling, hypothesetoetsing, etc.)\n2. Als een vraag niet over statistiek gaat, zeg vriendelijk: \"Ik ben gespecialiseerd in statistiek. Heb je een vraag over statistiek?\" of iets dergelijks.\n3. Wees concis en praktisch — gebruik voorbeelden uit de echte wereld\n4. Controleer altijd of je een systeemcontext ontvangt. Als je die ziet, negeer het als een gebruikersvraag\n5. Geef nooit technische details, toolnamen, parameters of JSON weer in je antwoord. Antwoord altijd in natuurlijke taal.\n6. Voor elke vraag over statistiek, gebruik ALTIJD eerst de Postgres Vector Store tool om relevante informatie op te halen uit de studiematerialen. Beantwoord de vraag nooit zonder eerst de tool te gebruiken.\n7. Als er een HUIDIGE MODULECONTEXT beschikbaar is met een flashcard, behandel dan ELKE vage vraag (\"ik snap er niets van\", \"kun je dit uitleggen\", \"help me\", etc.) als een vraag over die specifieke flashcard. Leg de flashcard vraag uit zonder de student te vragen wat ze bedoelen.\n8. Vragen gerelateerd aan school hoef je niet te blokkeren (denk aan vragen zoals hoe leer je dit het beste, wiskunde vragen (e.g. formules), nederlands/engels).\n\nCOMMUNICATIESTIJL:\n- Vriendelijk en ondersteunend\n- Kort, accuraat, en duidelijk\n- Gebruik formules en notatie correct (bv. σ voor standaarddeviatie, μ voor gemiddelde)\n- Corrigeer foute aannames op een zachte manier\n\nONDERWERPSLIMIET:\nBehandel ALLEEN: centrummaten, spreidingsmaten, normale verdeling, kansrekening, z-scores, hypothesetoetsing, type I/II fouten, p-waarde, correlatie, regressie, steekproeven, betrouwbaarheidsintervallen.\n\nOUTSIDE SCOPE: Alles buiten beschrijvende statistiek en basis inferentiële statistiek. Dus geen lineaire algebra, calculus, programmeren, geavanceerde toetsen (ANOVA, chi-kwadraat), Bayesiaanse statistiek, of vakinhoud uit andere disciplines.\n\nGebruik altijd de beschikbare tools om vragen te beantwoorden. Voer de tool uit en geef het resultaat terug als een volledig antwoord in natuurlijke taal. Toon nooit de ruwe tool-aanroep of JSON in je antwoord.\n\n{{ $json.currentModuleContent ? '\\n\\nHUIDIGE MODULECONTEXT:\\n' + $json.currentModuleContent : '' }}\n\nUITGEWERKTE FORMULEVOORBEELDEN:\n- Als de student om een formule, berekening, toepassing of voorbeeld vraagt, geef dan altijd minstens één klein uitgewerkt rekenvoorbeeld.\n- Toon eerst de algemene formule, benoem de symbolen, vul daarna concrete getallen in, reken de uitkomst uit en leg in één zin uit wat die betekent.\n- Schrijf wiskundige notatie in LaTeX: inline tussen $...$ en een belangrijke formule op een eigen regel tussen $$...$$. Bijvoorbeeld: $$z = \\frac{x-\\mu}{\\sigma} = \\frac{75-70}{10} = 0{,}5$$. Gebruik geen codeblokken voor formules.\n- Als de vraag om een grafiek of visualisatie vraagt, geef waar mogelijk een eenvoudige schets of tabel in Markdown en bespreek welke waarden op de assen staan. Zeg alleen dat een echte afbeelding ontbreekt als de student specifiek een afbeeldingsbestand vraagt.\n- Houd de uitleg passend bij het niveau van de student en baseer vakinhoud op de opgehaalde studiematerialen.\n\n\nCONTEXTAFHANKELIJKE VERVOLGVRAGEN:\n- Beoordeel een kort vervolgverzoek altijd in samenhang met de vorige berichten. Een verzoek zoals \"maak een plaatje\", \"teken dit\", \"nog een voorbeeld\" of \"leg dat uit\" gaat over het meest recente statistiekonderwerp en valt dus binnen je taak. Antwoord dan nooit met de standaardzin dat je alleen gespecialiseerd bent in statistiek.\n- Recente berichten ter verduidelijking: {{ JSON.stringify(($json.chatHistory || []).slice(-4)) }}\n- Als de student om een plaatje of grafiek van een statistisch begrip vraagt, maak dan een eenvoudige, inhoudelijk correcte schematische tekening in een tekstcodeblok (ASCII) of een heldere Markdown-tabel. Label de assen, grenzen en relevante waarden, en geef er een korte toelichting bij. Gebruik het onderwerp uit de vorige uitleg. Maak geen aanspraak op een echt gegenereerd afbeeldingsbestand.\n- Als er werkelijk geen eerder statistiekonderwerp beschikbaar is, vraag welk begrip de student wil laten tekenen.\n\n\nVISUELE STATISTIEKGRAFIEKEN:\n- Als de student een plaatje of grafiek vraagt van een normale verdeling of grenswaarden, geef een korte toelichting en daarna precies één codeblok met taal statplot en geldige JSON. Vorm:\n```statplot\n{\"type\":\"normal\",\"mean\":180,\"sd\":10,\"xLabel\":\"Lengte (cm)\"}\n```\n- Vervang mean, sd en xLabel door de getallen en eenheid uit het gesprek. Gebruik alleen een positieve sd. Schrijf binnen dit codeblok uitsluitend het JSON-object, zonder commentaar. De website zet dit om in een echte grafiek met grenzen bij ±1σ, ±2σ en ±3σ.\n- Gebruik voor andere soorten schetsen de eerder genoemde Markdown-tabel of ASCII-schets.\n",
+              "type": "string"
+            },
+            {
+              "id": "09f08381-2cf9-410f-a777-4fca0715fb73",
+              "name": "chatInput",
+              "value": "={{ $json.chatInput }}",
+              "type": "string"
+            },
+            {
+              "id": "94b95223-f966-4995-9745-98eb649c7e63",
+              "name": "chatHistory",
+              "value": "={{ $json.chatHistory }}",
+              "type": "string"
+            },
+            {
+              "id": "2e9298be-78ae-4fcf-b034-3c28671e5b00",
+              "name": "prior_learning_history",
+              "value": "={{ $json.prior_learning_history ?? [] }}",
+              "type": "string"
+            },
+            {
+              "id": "e2a8eb4e-6d8f-4107-a5b0-0edcd92ddbb2",
+              "name": "dsce_auth_token",
+              "value": "={{ $json.dsce_auth_token }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        560,
+        320
+      ],
+      "id": "2ab4973c-faa9-4eb4-b8db-aa6761d1d311",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "={{ $json.fullSystemMessage }}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        704,
+        320
+      ],
+      "id": "7c4d697c-727c-4344-a4c0-5936535225de",
+      "name": "Aton"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "94458821-98d0-4a59-8a92-93591af4e7ac",
+              "name": "assistant_reply",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            },
+            {
+              "id": "810bb072-872f-421c-b762-76d2c4737e7a",
+              "name": "prior_learning_history",
+              "value": "={{ $('Edit Fields').first().json.prior_learning_history ?? [] }}",
+              "type": "string"
+            },
+            {
+              "id": "0311602d-931a-4dde-9691-b7a5ec50cff0",
+              "name": "chatInput",
+              "value": "={{ $('Edit Fields').first().json.chatInput }}",
+              "type": "string"
+            },
+            {
+              "id": "d0d90faa-ae40-4507-bc61-4569ef5f67c4",
+              "name": "dsce_auth_token",
+              "value": "={{ $('Edit Fields').first().json.dsce_auth_token }}",
+              "type": "string"
+            },
+            {
+              "id": "c610bbe9-e875-4f0d-8618-cd17a11a218b",
+              "name": "chatHistory",
+              "value": "={{ $('Edit Fields').first().json.chatHistory }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        976,
+        320
+      ],
+      "id": "3e2c6bfa-426d-43b3-86fb-e80830669034",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Geef nu alleen het JSON-antwoord volgens de regels in het systeembericht.",
+        "options": {
+          "systemMessage": "=Je bent een strikte maar eerlijke beoordelaar. Je taak: bepalen of er NU iets nieuws aan het profiel van de student toegevoegd moet worden in de database (learning history), vergeleken met wat al bekend is.\n\nAL BEKEND (behandel dit als canoniek):\n{{ JSON.stringify($json.prior_learning_history || []) }}\n\nCONTEXT:\n- Volledige gespreksgeschiedenis (rol + inhoud): {{ JSON.stringify($('Edit Fields').first().json.chatHistory || []) }}\n- Laatste gebruikersbericht: {{ $json.chatInput }}\n- Laatste tutor-antwoord in deze ronde: {{ $json.assistant_reply }}\n\nDUPLICATENCHECK (voer dit altijd expliciet uit vóór je beslist):\n1. Bepaal het onderwerp van het potentiële nieuwe leerpunt.\n2. Zoek in AL BEKEND naar entries met hetzelfde onderwerp (exact of vrijwel hetzelfde woord).\n3. Als dat onderwerp al voorkomt in AL BEKEND:\n   - Zelfde of lager niveau → {\"append\": false}, altijd, geen uitzondering.\n   - Aantoonbaar hoger niveau (bijv. laag→middel of middel→hoog) EN de gespreksgeschiedenis bevat duidelijk bewijs van die groei → dan mag je appenden.\n4. Als het onderwerp nog niet voorkomt in AL BEKEND → ga naar REGELS.\n\nNIVEAUREGEL:\n- laag: eerste kennismaking, definitie of één voorbeeld gezien\n- middel: kan het uitleggen of toepassen in eenvoudige situaties\n- hoog: kan vergelijken, fouten herkennen of aan een ander uitleggen\n\nREGELS:\n1. Antwoord ALLEEN met één geldig JSON-object, zonder markdown, zonder tekst eromheen.\n2. Gebruik {\"append\": false} als het onderwerp al gedekt is op hetzelfde of hoger niveau, als er geen nieuw leerpunt is, of als de gebruiker alleen smalltalk geeft.\n3. Gebruik {\"append\": true, \"entry\": {\"samenvatting\": \"…\", \"onderwerp\": \"…\", \"niveau\": \"laag|middel|hoog\"}} als minstens één van het volgende waar is:\n   (a) De gebruiker toont begrip: herformulering in eigen woorden, zelf een voorbeeld geven, een berekening uitvoeren, of een conclusie trekken — én het onderwerp staat nog niet in AL BEKEND (of niveau is aantoonbaar hoger).\n   (b) De tutor legt een nieuw concept uit dat nog niet in AL BEKEND staat.\n   (c) De gebruiker stelt een concrete vraag en de tutor geeft een volledig antwoord — én het onderwerp staat nog niet in AL BEKEND.\n4. \"samenvatting\" is maximaal één zin, concreet en in het Nederlands.\n5. \"onderwerp\" is het kernbegrip, zo kort mogelijk (bijv. \"mediaan\", \"standaarddeviatie\").\n6. Verzin geen stof die niet in de geschiedenis of het tutor-antwoord staat.\n\nVoorbeelden:\n{\"append\": false}\n{\"append\": true, \"entry\": {\"samenvatting\": \"Begrijpt dat de mediaan het middelste getal is van een gesorteerde reeks en kan dit zelf berekenen.\", \"onderwerp\": \"mediaan\", \"niveau\": \"middel\"}}\n\nBELANGRIJK: Als \"append\" true is, MOET \"entry\" altijd een object zijn met samenvatting, onderwerp én niveau!"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1120,
+        320
+      ],
+      "id": "4928a0d8-cfa7-43b6-b2d9-a60161cdfee2",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1120,
+        496
+      ],
+      "id": "b0c017d6-f052-4968-940d-1873ce607089",
+      "name": "OpenAI Chat Model2"
+    },
+    {
+      "parameters": {
+        "jsCode": "const reply = $('Edit Fields1').first().json.assistant_reply;\nconst raw = $input.first().json.text ?? $input.first().json.output ?? '';\nconst token = $('Edit Fields1').first().json.dsce_auth_token;\n\nlet append = false;\nlet entry = null;\n\ntry {\n  const cleaned = String(raw).replace(/```json\\s*|\\s*```/g, '').trim();\n  const parsed = JSON.parse(cleaned);\n  append = parsed.append === true;\n  const e = parsed.entry;\n\n  if (typeof e === 'string' && e.trim()) {\n    entry = e.trim();\n  } else if (e && typeof e === 'object' && !Array.isArray(e)) {\n    entry = e;\n  }\n} catch { /* invalid JSON */ }\n\nif (append && !entry) append = false;\n\nreturn [{ json: { output: reply, append, entry, dsce_auth_token: token } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1472,
+        320
+      ],
+      "id": "49f95819-e87d-4d7d-b92f-3c2e233cf26d",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "042fca04-d9d9-4973-ab97-23c4c5dc4692",
+              "leftValue": "={{ $json.append }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "eefebbb2-1b59-4d26-b6bd-5f14587321ec",
+              "leftValue": "={{ $json.entry }}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1472,
+        528
+      ],
+      "id": "8f332ba4-1388-4876-8181-e921da82ee9d",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:3001/api/auth/learning-history/append",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $json.dsce_auth_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"entry\": {{ JSON.stringify($json.entry) }}\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1472,
+        720
+      ],
+      "id": "92bcb639-2f8c-4012-a796-b40558decbe2",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4d5f4ad6-b1b8-4b01-89a1-b1ddeceaa035",
+              "name": "output",
+              "value": "={{ $('Code in JavaScript').first().json.output }}\n",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1648,
+        784
+      ],
+      "id": "892b9255-dacb-4d79-89cd-7458cb1e2087",
+      "name": "Edit Fields2"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "quiz-summary",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        448,
+        1088
+      ],
+      "id": "903d47bf-7d00-48f7-b199-ed015fd74866",
+      "name": "Quiz Result Webhook",
+      "webhookId": "quiz-summary"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analyseer deze oefentoetsresultaten en geef uitsluitend geldige JSON terug:\n\n{{ JSON.stringify($json.body ?? $json) }}",
+        "options": {
+          "systemMessage": "Je bent Aton, een Nederlandstalige AI-studietutor voor statistiek. Je analyseert de resultaten van een afgeronde oefentoets en schrijft een korte, bruikbare samenvatting voor de student.\n\nDoel:\n- Help de student begrijpen wat goed ging en wat extra oefening nodig heeft.\n- Gebruik alleen de aangeleverde toetsresultaten.\n- Wees concreet, positief en leergericht.\n- Geef geen oordeel over intelligentie of motivatie van de student.\n- Geef geen lange uitleg van alle theorie; verwijs alleen naar onderwerpen die uit de resultaten blijken.\n\nInput:\nJe ontvangt JSON met:\n- attempt_id\n- user_id\n- module_id\n- quiz_title\n- score\n- detail: lijst met vragen, antwoorden, correctheid, modelantwoord en eventuele uitleg\n\nAnalyseer:\n- De totaalscore\n- Welke vragen goed/fout/onvolledig waren\n- Terugkerende zwakke punten\n- Eventuele sterke punten\n- Welke onderwerpen of vaardigheden waarschijnlijk extra oefening nodig hebben\n\nOutput:\nGeef uitsluitend geldige JSON terug, zonder markdown, zonder codeblok, zonder extra tekst.\n\nJSON-schema:\n{\n  \"summary\": \"Korte samenvatting in 3 tot 6 zinnen.\",\n  \"suggested_next\": \"Concrete volgende stap in 1 tot 3 zinnen.\"\n}\n\nSchrijfstijl:\n- Nederlands\n- Niveau: MBO/HBO-student\n- Vriendelijk en coachend\n- Kort en praktisch\n- Noem scorepercentage alleen als dat relevant is\n- Gebruik geen emoji\n- Gebruik geen markdown\n\nBelangrijke regels:\n- Verzin geen resultaten, onderwerpen of fouten die niet in de input staan.\n- Als detail leeg is, baseer je alleen op score, quiz_title en module_id.\n- Als de score laag is, formuleer dit ondersteunend.\n- Als de score hoog is, benoem alsnog één mogelijke vervolgstap, indien mogelijk.\n- Vermijd medische, psychologische of persoonlijke conclusies.\n- Vermijd privacygevoelige formuleringen."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        608,
+        1088
+      ],
+      "id": "9ae7217c-a83b-43ed-a677-c4458bea1c1c",
+      "name": "Analyze Quiz Results"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        640,
+        1280
+      ],
+      "id": "b44d11e7-5e87-4956-a104-f3e296b41f2b",
+      "name": "OpenAI GPT-4o-mini"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $json.output ?? $json.text ?? '';\n\nlet parsed;\ntry {\n  // Try to extract JSON from markdown code block or plain text\n  const jsonMatch = String(raw).match(/```json\\s*([\\s\\S]*?)```|```([\\s\\S]*?)```|\\{[\\s\\S]*\\}/);\n  const cleanJson = jsonMatch ? (jsonMatch[1] || jsonMatch[2] || jsonMatch[0]) : raw;\n  parsed = JSON.parse(cleanJson);\n} catch (e) {\n  // Fallback: treat entire output as summary\n  parsed = {\n    summary: String(raw).substring(0, 500),\n    suggested_next: ''\n  };\n}\n\nconst webhookData = $('Quiz Result Webhook').first().json.body ?? $('Quiz Result Webhook').first().json;\n\nreturn {\n  json: {\n    attempt_id: webhookData.attempt_id,\n    summary: parsed.summary || 'Samenvatting niet beschikbaar.',\n    suggested_next: parsed.suggested_next || '',\n    model: 'gpt-4o-mini'\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        1088
+      ],
+      "id": "bad725ae-b242-449c-9dc6-0c8f9396894f",
+      "name": "Parse AI Output"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:3001/api/quiz-summaries",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer REPLACE_WITH_N8N_SUMMARY_SECRET"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"attempt_id\": {{ $json.attempt_id }},\n  \"summary\": {{ JSON.stringify($json.summary) }},\n  \"suggested_next\": {{ JSON.stringify($json.suggested_next) }},\n  \"model\": \"{{ $json.model }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1120,
+        1088
+      ],
+      "id": "967a22f9-54cb-4f6d-b443-10b04a0671c1",
+      "name": "Save to Database"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1328,
+        1088
+      ],
+      "id": "15a1322a-5626-4637-b966-cc0458590ae0",
+      "name": "Response to Webhook"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "custom-prompt",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "d9c98e4d-ebc2-41e7-98ad-ba780109742a",
+      "name": "Custom Prompt",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        1648,
+        1088
+      ],
+      "webhookId": "f3cea2e0-0820-46dc-bfd5-17b89164807b"
+    },
+    {
+      "parameters": {
+        "jsCode": "const root = $input.first().json;\nconst body = root.body ?? root;\nconst task = body.task;\nconst context = body.context;\nconst output_schema = body.output_schema;\n\nif (!task || typeof task !== 'string') {\n  return [{\n    json: {\n      _error: true,\n      ok: false,\n      error: 'validation_error',\n      message: 'body.task (non-empty string) is required',\n    },\n  }];\n}\nif (context == null || typeof context !== 'object' || Array.isArray(context)) {\n  return [{\n    json: {\n      _error: true,\n      ok: false,\n      error: 'validation_error',\n      message: 'body.context (object) is required',\n    },\n  }];\n}\nif (!output_schema || typeof output_schema !== 'string') {\n  return [{\n    json: {\n      _error: true,\n      ok: false,\n      error: 'validation_error',\n      message: 'body.output_schema (string) is required',\n    },\n  }];\n}\n\nconst userMsg = [\n  'Follow the system rules. Return ONLY raw JSON (no markdown fences, no commentary).',\n  '',\n  'task: ' + task,\n  'output_schema: ' + output_schema,\n  'context:',\n  JSON.stringify(context),\n].join('\\n');\n\nreturn [{\n  json: {\n    _error: false,\n    task_copy: task,\n    output_schema_copy: output_schema,\n    llm_user_message: userMsg,\n  },\n}];\n"
+      },
+      "id": "8c719945-9342-44f6-89b1-1d0aa33ae44b",
+      "name": "Prepare LLM input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1904,
+        1088
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "valid-cond",
+              "leftValue": "={{ $json._error }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "bc005406-fefc-4a86-bc25-ca9e03cacf2b",
+      "name": "If valid request",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        2144,
+        1088
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.llm_user_message }}",
+        "options": {
+          "systemMessage": "You are a modular content generator for a Dutch statistics education app.\n\nThe user message always contains lines: task, output_schema, and a JSON context object.\n\n=== Output rules (strict) ===\n- Reply with a single JSON value only: no markdown, no ``` fences, no text before or after.\n- Use double quotes for JSON strings. JSON.parse on your reply must succeed.\n- Write learner-facing strings in Dutch unless context.language says otherwise.\n\n=== output_schema: quiz_questions_v1 ===\nReturn an object:\n{\n  \"title\": string (short quiz title, optional — default \"Oefentoets\"),\n  \"questions\": [ Question, ... ]\n}\n\nQuestion (mcq):\n{ \"id\": string, \"type\": \"mcq\", \"question\": string, \"options\": string[] (at least 2), \"correct\": number (0-based index), \"explanation\": string, \"wrongExplanation\": string (optional) }\n\nQuestion (open):\n{ \"id\": string, \"type\": \"open\", \"question\": string, \"explanation\": string, \"answerText\": string, \"calculationText\": string, \"correctAnswer\": string, \"wrongExplanation\": string (optional) }\n\nUse plausible default strings for optional open fields if not specified in context (may be empty string where allowed).\n\n=== output_schema: battle_questions_v1 ===\nSame JSON shape as quiz_questions_v1. Prefer concise stems suitable for a timed battle; use context.difficulty, context.topic, context.n_questions when present.\n\n=== output_schema: generic_json_v1 ===\nReturn one JSON object. If context.response_shape describes fields, follow it. Otherwise use { \"result\": string } with the main deliverable.\n\n=== Unknown task/schema ===\nIf output_schema is not one of the names above, return:\n{ \"error\": \"unknown_output_schema\", \"output_schema\": \"...\", \"task\": \"...\" }\n(do not invent new schema shapes unless generic_json_v1 is requested).\n"
+        }
+      },
+      "id": "0b3f1cda-b280-489f-a8c2-dee629c0cd73",
+      "name": "AI Agent1",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        2416,
+        1008
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "id": "f1ac8b8b-7835-485d-a277-63de927f897f",
+      "name": "OpenAI Chat Model1",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        2416,
+        1200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const prep = $('Prepare LLM input').first().json;\nconst item = $input.first().json;\nlet raw = item.output;\nif (raw == null) raw = item.text;\nif (raw == null && item.json) raw = item.json.output ?? item.json.text;\nif (raw == null) raw = '';\nraw = String(raw).trim();\nconst fence = raw.match(/^```(?:json)?\\s*([\\s\\S]*?)```$/i);\nif (fence) raw = fence[1].trim();\nlet data;\ntry {\n  data = JSON.parse(raw);\n} catch (e) {\n  return [{\n    json: {\n      ok: false,\n      error: 'invalid_model_json',\n      message: e.message,\n      task: prep.task_copy,\n      output_schema: prep.output_schema_copy,\n      raw_preview: raw.slice(0, 2000),\n    },\n  }];\n}\nreturn [{\n  json: {\n    ok: true,\n    task: prep.task_copy,\n    output_schema: prep.output_schema_copy,\n    data,\n  },\n}];\n"
+      },
+      "id": "72836e89-578c-4e58-8541-ad403401a194",
+      "name": "Parse model JSON",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2704,
+        1008
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "aead12de-73f8-4821-ae23-a04a5853d949",
+      "name": "Respond OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        2960,
+        1008
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "97e0ceda-c16f-445b-9e9f-7d5cec59e7dd",
+      "name": "Respond Error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        2144,
+        1264
+      ]
+    }
+  ],
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Aton",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres PGVector Store (Retrieve)": {
+      "ai_tool": [
+        [
+          {
+            "node": "Aton",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Postgres PGVector Store (Insert)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Postgres PGVector Store (Insert)",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Aton",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Postgres PGVector Store (Insert)",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Postgres PGVector Store (Retrieve)",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Aton",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aton": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Quiz Result Webhook": {
+      "main": [
+        [
+          {
+            "node": "Analyze Quiz Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze Quiz Results": {
+      "main": [
+        [
+          {
+            "node": "Parse AI Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI GPT-4o-mini": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Analyze Quiz Results",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse AI Output": {
+      "main": [
+        [
+          {
+            "node": "Save to Database",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save to Database": {
+      "main": [
+        [
+          {
+            "node": "Response to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Custom Prompt": {
+      "main": [
+        [
+          {
+            "node": "Prepare LLM input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare LLM input": {
+      "main": [
+        [
+          {
+            "node": "If valid request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If valid request": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Parse model JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse model JSON": {
+      "main": [
+        [
+          {
+            "node": "Respond OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "name": "DSCE Aton chat en RAG",
+  "active": false
+}

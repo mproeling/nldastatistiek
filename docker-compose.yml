@@ -1,89 +1,109 @@
 services:
+  # Reverse Proxy with HTTPS
   caddy:
-    image: caddy:latest
-    restart: unless-stopped
+    image: caddy:2-alpine
     ports:
       - "80:80"
       - "443:443"
-    volumes:
-      - caddy_data:/data
-      - ${DATA_FOLDER}/caddy_config:/config
-      - ${DATA_FOLDER}/caddy_config/Caddyfile:/etc/caddy/Caddyfile
-    networks:
-      - caddy_n8n
-  n8n:
-    image: docker.n8n.io/n8nio/n8n
-    restart: always
-    ports:
-      - "5678:5678"
+      - "443:443/udp"
     environment:
-      - N8N_HOST=${DOMAIN_NAME}
+      # Used by Caddyfile global `email` for Let's Encrypt (set a real inbox in .env)
+      - LETSENCRYPT_EMAIL=${LETSENCRYPT_EMAIL:-postmaster@nldastatistiek.nl}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - statflow
+      - api
+      - n8n
+    networks:
+      - app-network
+
+  # Statflow React App
+  statflow:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    expose:
+      - "80"
+    environment:
+      - NODE_ENV=production
+    networks:
+      - app-network
+
+  # n8n Workflow Engine
+  n8n:
+    image: n8nio/n8n:latest
+    expose:
+      - "5678"
+    dns:
+      - 8.8.8.8
+      - 8.8.4.4
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      - N8N_BASIC_AUTH_ACTIVE=true
+      - N8N_BASIC_AUTH_USER=admin
+      - N8N_BASIC_AUTH_PASSWORD=${N8N_PASSWORD:-changeme}
+      - N8N_HOST=nldastatistiek.nl
       - N8N_PORT=5678
       - N8N_PROTOCOL=https
-      - NODE_ENV=production
-      - N8N_EDITOR_BASE_URL=${N8N_EDITOR_BASE_URL}
-      - N8N_WEBHOOK_URL=${N8N_WEBHOOK_URL}
-
-      - EXECUTIONS_DATA_SAVE_ON_SUCCESS=all
-      - EXECUTIONS_DATA_SAVE_ON_ERROR=all
-      - EXECUTIONS_DATA_PRUNE=true
-      - EXECUTIONS_DATA_MAX_AGE=720
-      - EXECUTIONS_DATA_SAVE_MANUAL_EXECUTIONS=true
-      - GENERIC_TIMEZONE=${GENERIC_TIMEZONE}
-
-      - N8N_TRUST_PROXY=true
-      - N8N_EXPRESS_TRUST_PROXY=true
-      - N8N_METRICS_INCLUDE_XFF=true
-      - N8N_GENERIC_PARAMETERS=--trust-proxy=true
-      - N8N_RUNNERS_ENABLED=true
-
-      - N8N_LISTEN_ADDRESS=0.0.0.0
+      - N8N_PATH=/n8n/
+      - N8N_PROXY_HOPS=1
+      - N8N_EDITOR_BASE_URL=https://nldastatistiek.nl/n8n/
+      - WEBHOOK_URL=https://nldastatistiek.nl/n8n/
     volumes:
       - n8n_data:/home/node/.n8n
-      - ${DATA_FOLDER}/local_files:/files
     networks:
-      - caddy_n8n
+      - app-network
 
-  discord-relay-literatuur:
-    build: ./discord-relay-literatuur
-    restart: unless-stopped
-    environment:
-#      - DISCORD_TOKEN=${DISCORD_TOKEN_LITERATUUR}
-#      - N8N_INBOUND_WEBHOOK_URL=${N8N_WEBHOOK_LITERATUUR}
-#      - RELAY_SECRET=${DISCORD_RELAY_SECRET}
-      - DISCORD_TOKEN=
-      - N8N_INBOUND_WEBHOOK_URL=https://188-166-24-137.sslip.io/webhook/literatuur
-      - RELAY_SECRET=
 
-  discord-relay-overleg:
-    build: ./discord-relay-overleg
-    restart: unless-stopped
-    environment:
-     # - DISCORD_TOKEN=${DISCORD_TOKEN_OVERLEG}
-     # - N8N_INBOUND_WEBHOOK_URL=${N8N_WEBHOOK_OVERLEG}
-     # - RELAY_SECRET=${DISCORD_RELAY_SECRET}
-      - DISCORD_TOKEN=
-      - N8N_INBOUND_WEBHOOK_URL=https://188-166-24-137.sslip.io/webhook/overleg
-      - RELAY_SECRET=
-
-  rag-service:
-    build: ./rag-service   # map waar je fastapi_app.py + Dockerfile staan
-    restart: unless-stopped
-    environment:
-      - OPENAI_API_KEY=${OPENAI_API_KEY}
-      - QDRANT_URL=${QDRANT_URL}
-      - QDRANT_API_KEY=${QDRANT_API_KEY}
+  # Backend API
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
     expose:
-      - "8080"
+      - "3001"
+    environment:
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_USER=postgres
+      - DB_PASSWORD=${DB_PASSWORD:-postgres_password}
+      - DB_NAME=statflow
+      - JWT_SECRET=${JWT_SECRET:?Set JWT_SECRET in .env}
+      - N8N_INDEXING_WEBHOOK=${N8N_INDEXING_WEBHOOK:-http://n8n:5678/webhook/5b1771f1-5d28-46b1-bb69-7779e06d5d70}
+      - N8N_CHAT_WEBHOOK=${N8N_CHAT_WEBHOOK:-http://n8n:5678/webhook/1caa38f5-3940-423e-bf25-e58e5fc8c185/chat}
+      - N8N_SUMMARY_WEBHOOK=${N8N_SUMMARY_WEBHOOK:-http://n8n:5678/webhook/quiz-summary}
+      - N8N_SUMMARY_SECRET=${N8N_SUMMARY_SECRET:-changeme-summary-secret}
+      - N8N_CUSTOM_PROMPT_WEBHOOK=${N8N_CUSTOM_PROMPT_WEBHOOK:-http://n8n:5678/webhook/custom-prompt}
+      - N8N_CUSTOM_PROMPT_TIMEOUT_MS=${N8N_CUSTOM_PROMPT_TIMEOUT_MS:-120000}
+    depends_on:
+      - postgres
     networks:
-      - caddy_n8n
+      - app-network
+
+  # Database (PostgreSQL for n8n, can also be used by Statflow)
+  postgres:
+    image: pgvector/pgvector:pg15
+    expose:
+      - "5432"
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=${DB_PASSWORD:-postgres_password}
+      - POSTGRES_DB=statflow
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - app-network
 
 volumes:
   caddy_data:
-    external: true
+  caddy_config:
   n8n_data:
-    external: true
+  postgres_data:
 
 networks:
-  caddy_n8n:
+  app-network:
     driver: bridge

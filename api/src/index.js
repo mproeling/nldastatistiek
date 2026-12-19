@@ -1,0 +1,48 @@
+const express = require('express')
+const cors = require('cors')
+const { init_db, pool } = require('./db')
+const battle_router = require('./routes/battle')
+const auth_router = require('./routes/auth')
+const learning_history_router = require('./routes/learning_history')
+const progress_router = require('./routes/progress')
+const rag_router = require('./routes/rag')
+const content_router = require('./routes/content')
+const chat_router = require('./routes/chat')
+const admin_router = require('./routes/admin')
+const quiz_attempts_router = require('./routes/quiz_attempts')
+const quiz_summaries_router = require('./routes/quizSummaries')
+const leaderboard_router = require('./routes/leaderboard')
+const notifications_router = require('./routes/notifications')
+const exams_router = require('./routes/exams')
+
+const app = express()
+const PORT = process.env.PORT || 3001
+
+app.use(cors())
+app.use(express.json({ limit: '5mb' }))
+
+app.use('/api/auth/learning-history', learning_history_router)
+app.use('/api/auth', auth_router)
+app.use('/api/progress', progress_router)
+app.use('/api/rag', rag_router)
+app.use('/api/content', content_router)
+app.use('/api/chat', chat_router)
+app.use('/api/admin', admin_router)
+app.use('/api/leaderboard', leaderboard_router)
+app.use('/api/battle', battle_router)
+app.use('/api/notifications', notifications_router)
+app.use('/api/quiz-attempts', quiz_attempts_router)
+app.use('/api/quiz-summaries', quiz_summaries_router)
+app.use('/api/exams', exams_router)
+
+app.get('/api/health', (_req, res) => res.json({ status: 'ok' }))
+
+init_db()
+  .then(() => {
+    battle_router.schedule_stale_battle_invitation_cleanup(pool)
+    app.listen(PORT, () => console.log(`API listening on :${PORT}`))
+  })
+  .catch((err) => {
+    console.error('Database initialisation failed:', err)
+    process.exit(1)
+  })

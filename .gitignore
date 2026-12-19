@@ -1,0 +1,40 @@
+# Local Docker Compose overrides (e.g. publish n8n on localhost; never deploy this file)
+docker-compose.override.yml
+
+# Environment variables
+.env
+.env.*
+
+# LibreOffice documents
+*.odt
+*.ods
+*.odp
+
+# Project proposal folder (contains large binaries)
+voorstel project/
+
+# Node modules
+node_modules/
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Cursor IDE
+.cursor/
+
+# Runtime data and private teaching material
+books/
+literatuur/
+docs/
+notes/
+dist/
+api/exams/*.pdf
+*.sqlite
+*.sqlite-*
+*.pdf
+._*
+__MACOSX/

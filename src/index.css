@@ -1,0 +1,168 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-navy-950 text-navy-50 min-h-screen font-sans antialiased;
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { @apply bg-navy-950; }
+  ::-webkit-scrollbar-thumb { @apply bg-navy-700 rounded-full; }
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-gold text-navy-950 font-semibold px-5 py-2.5 rounded-lg hover:bg-gold-light transition-all duration-200 inline-flex items-center gap-2 cursor-pointer;
+  }
+  .btn-secondary {
+    @apply bg-navy-800 text-navy-50 border border-navy-600 px-5 py-2.5 rounded-lg hover:bg-navy-700 hover:border-navy-500 transition-all duration-200 inline-flex items-center gap-2 cursor-pointer;
+  }
+  .btn-ghost {
+    @apply text-navy-300 px-4 py-2 rounded-lg hover:bg-navy-800 hover:text-navy-50 transition-all duration-200 inline-flex items-center gap-2 cursor-pointer;
+  }
+  .card {
+    @apply bg-navy-900 border border-navy-700 rounded-2xl p-5;
+  }
+  .card-hover {
+    @apply card hover:border-gold/50 hover:bg-navy-800 transition-all duration-200 cursor-pointer;
+  }
+  .input {
+    @apply bg-navy-800 border border-navy-600 rounded-xl px-4 py-3 text-navy-50 placeholder-navy-400 focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold/30 w-full transition-all duration-200;
+  }
+  .badge {
+    @apply text-xs font-semibold px-2.5 py-1 rounded-full;
+  }
+  .section-title {
+    @apply text-lg font-semibold text-navy-50 mb-4;
+  }
+}
+
+/* ── Light theme ─────────────────────────────────────────── */
+[data-theme="light"] body { background-color: #eef2f7; color: #0d1b2a; }
+
+/* Backgrounds */
+[data-theme="light"] .bg-navy-950 { background-color: #e8edf5 !important; }
+[data-theme="light"] .bg-navy-900 { background-color: #f0f4f9 !important; }
+[data-theme="light"] .bg-navy-800 { background-color: #ffffff !important; }
+[data-theme="light"] .bg-navy-700 { background-color: #dde3ef !important; }
+[data-theme="light"] .bg-navy-600 { background-color: #c8d2e0 !important; }
+
+/* Opacity-variant backgrounds (escaped slash for Tailwind) */
+[data-theme="light"] .bg-navy-800\/50 { background-color: rgba(255,255,255,0.85) !important; }
+[data-theme="light"] .bg-navy-900\/95 { background-color: rgba(240,244,249,0.96) !important; }
+/* Additional opacity variants used in onboarding/settings */
+[data-theme="light"] .bg-navy-800\/30 { background-color: rgba(255,255,255,0.6) !important; }
+
+/* Gradient overrides */
+[data-theme="light"] .from-navy-900 { --tw-gradient-from: #f0f4f9 !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important; }
+[data-theme="light"] .from-navy-800 { --tw-gradient-from: #ffffff !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important; }
+[data-theme="light"] .to-navy-800   { --tw-gradient-to: #ffffff !important; }
+[data-theme="light"] .to-navy-900   { --tw-gradient-to: #f0f4f9 !important; }
+/* Explicit gradient fallback */
+[data-theme="light"] .bg-gradient-to-r.from-navy-900 {
+  background-image: linear-gradient(to right, #f0f4f9, #ffffff) !important;
+}
+
+/* Text */
+[data-theme="light"] .text-navy-50  { color: #0d1b2a !important; }
+[data-theme="light"] .text-navy-100 { color: #172a56 !important; }
+[data-theme="light"] .text-navy-200 { color: #1e3470 !important; }
+[data-theme="light"] .text-navy-300 { color: #304a96 !important; }
+[data-theme="light"] .text-navy-400 { color: #5a6a8a !important; }
+[data-theme="light"] .text-navy-500 { color: #8895aa !important; }
+[data-theme="light"] .text-navy-600 { color: #a0aec0 !important; }
+
+/* Borders */
+[data-theme="light"] .border-navy-700 { border-color: #c8d2e0 !important; }
+[data-theme="light"] .border-navy-600 { border-color: #b8c4d4 !important; }
+[data-theme="light"] .border-navy-500 { border-color: #a8b4c8 !important; }
+
+/* Hover states */
+[data-theme="light"] .hover\:bg-navy-800:hover { background-color: #f5f7fc !important; }
+[data-theme="light"] .hover\:bg-navy-700:hover { background-color: #dde3ef !important; }
+[data-theme="light"] .hover\:text-navy-50:hover { color: #0d1b2a !important; }
+[data-theme="light"] .hover\:text-navy-200:hover { color: #1e3470 !important; }
+[data-theme="light"] .hover\:border-navy-500:hover { border-color: #a8b4c8 !important; }
+
+/* Navbar */
+[data-theme="light"] nav {
+  background-color: rgba(240,244,249,0.96) !important;
+  border-color: #c8d2e0 !important;
+}
+
+/* Cards */
+[data-theme="light"] .card { background-color: #ffffff !important; border-color: #c8d2e0 !important; }
+[data-theme="light"] .card-hover:hover { background-color: #f5f7fc !important; border-color: #b0bcd0 !important; }
+
+/* Inputs */
+[data-theme="light"] .input {
+  background-color: #f5f7fc !important;
+  border-color: #c8d2e0 !important;
+  color: #0d1b2a !important;
+}
+[data-theme="light"] .input::placeholder { color: #8895aa !important; }
+[data-theme="light"] .input:focus { border-color: #d4af37 !important; }
+
+/* Buttons */
+[data-theme="light"] .btn-secondary {
+  background-color: #f0f4f9 !important;
+  border-color: #c8d2e0 !important;
+  color: #0d1b2a !important;
+}
+[data-theme="light"] .btn-secondary:hover { background-color: #dde3ef !important; }
+[data-theme="light"] .btn-ghost { color: #304a96 !important; }
+[data-theme="light"] .btn-ghost:hover { background-color: #dde3ef !important; color: #0d1b2a !important; }
+
+/* Badge pills */
+[data-theme="light"] .badge.bg-navy-700 { background-color: #dde3ef !important; color: #304a96 !important; }
+
+/* Flashcard back — gold-tinted, keep readable */
+[data-theme="light"] .bg-gold\/10 { background-color: #fffbee !important; }
+[data-theme="light"] .border-gold\/30 { border-color: #e8d48a !important; }
+
+/* Pre/code blocks (system prompt preview) */
+[data-theme="light"] pre {
+  background-color: #f5f7fc !important;
+  color: #1e3470 !important;
+  border-color: #c8d2e0 !important;
+}
+
+/* Scrollbar */
+[data-theme="light"] ::-webkit-scrollbar-track { background: #e8edf5; }
+[data-theme="light"] ::-webkit-scrollbar-thumb { background: #b8c4d4; }
+
+/* Flashcard flip */
+.flashcard-face {
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.flashcard-face.hidden-face {
+  opacity: 0;
+  transform: scale(0.96) rotateX(4deg);
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+}
+
+/* Typing cursor */
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+.cursor-blink { animation: blink 1s step-end infinite; }
+
+/* KaTeX in Aton chat */
+.chat-md .katex { font-size: 1em; color: inherit; max-width: 100%; }
+.chat-md .katex-display { margin: 0.6rem 0; overflow-x: auto; overflow-y: hidden; }
+[data-theme="light"] .chat-md .katex,
+[data-theme="light"] .chat-md .katex .mord,
+[data-theme="light"] .chat-md .katex .mrel { color: #172a56; }
+
+/* Fade in */
+@keyframes fadeIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+.fade-in { animation: fadeIn 0.3s ease forwards; }
+
+/* Pulse dot */
+@keyframes pulse-dot { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(0.8)} }
+.pulse-dot { animation: pulse-dot 1.5s ease-in-out infinite; }
